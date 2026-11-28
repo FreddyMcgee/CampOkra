@@ -14,6 +14,22 @@ const dashboard = document.getElementById("dashboard");
 const totalRegistrationsEl = document.getElementById("totalRegistrations");
 const registrationListEl = document.getElementById("registrationList");
 const downloadCsvButton = document.getElementById("downloadCsvButton");
+// Event Management Elements
+
+const eventSelect = document.getElementById("eventSelect");
+const eventDetails = document.getElementById("eventDetails");
+const activityList = document.getElementById("activityList");
+
+const createEventForm = document.getElementById("createEventForm");
+const createStaffForm = document.getElementById("createStaffForm");
+const createActivityForm = document.getElementById("createActivityForm");
+
+const activityEvent = document.getElementById("activityEvent");
+const activityStaff = document.getElementById("activityStaff");
+
+let loadedEvents = [];
+let loadedStaff = [];
+let loadedActivities = [];
 
 let loadedRegistrations = [];
 let adminToken = "";
@@ -48,6 +64,8 @@ adminLoginForm.addEventListener("submit", async function (event) {
     document.querySelector(".admin-card").classList.add("dashboard-expanded");
 
     await loadRegistrations();
+    await loadEvents();
+    await loadStaff();
 
   } catch (err) {
     console.error("Login error:", err);
@@ -58,10 +76,10 @@ adminLoginForm.addEventListener("submit", async function (event) {
 async function loadRegistrations() {
   try {
     const res = await fetch(`${API_BASE}/api/registrations`, {
-      headers: { 
-        Authorization: `Bearer ${adminToken}` 
-    }
-  });
+      headers: {
+        Authorization: `Bearer ${adminToken}`
+      }
+    });
 
     if (!res.ok) {
       adminMessage.textContent = "Failed to load registrations.";
@@ -86,7 +104,7 @@ function displayRegistrations(registrations) {
   registrationListEl.innerHTML = "";
   searchResults.textContent = registrations.length;
 
-  if(registrations.length === 0) {
+  if (registrations.length === 0) {
     registrationListEl.textContent = "No matching campers found.";
     return;
   }
@@ -154,11 +172,11 @@ function displayRegistrations(registrations) {
     `;
 
     card.querySelector(".edit-button").
-    addEventListener("click", () => openEditForm(reg));
-    
+      addEventListener("click", () => openEditForm(reg));
+
 
     card.querySelector(".delete-button").
-    addEventListener("click", () => deleteRegistration(reg));
+      addEventListener("click", () => deleteRegistration(reg));
 
     registrationListEl.appendChild(card);
   });
@@ -227,7 +245,7 @@ searchInput.addEventListener("input", filterRegistrations);
 
 // Filter when an age is selected
 ageFilter.addEventListener("change", filterRegistrations);
-    
+
 // Open the edit registration form
 function openEditForm(reg) {
 
@@ -489,4 +507,577 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+// ======================================
+// EVENT MANAGEMENT DIALOGS
+// ======================================
+
+const createEventDialog =
+  document.getElementById("createEventDialog");
+
+const createStaffDialog =
+  document.getElementById("createStaffDialog");
+
+const createActivityDialog =
+  document.getElementById("createActivityDialog");
+
+
+// Open Event Form
+
+document.getElementById("createEventButton")
+  .addEventListener("click", () => {
+
+    createEventDialog.showModal();
+
+  });
+
+
+// Close Event Form
+
+document.getElementById("cancelEventButton")
+  .addEventListener("click", () => {
+
+    createEventDialog.close();
+
+  });
+
+
+// Open Staff Form
+
+document.getElementById("createStaffButton")
+  .addEventListener("click", () => {
+
+    createStaffDialog.showModal();
+
+  });
+
+
+// Close Staff Form
+
+document.getElementById("cancelStaffButton")
+  .addEventListener("click", () => {
+
+    createStaffDialog.close();
+
+  });
+
+
+// Open Activity Form
+
+document.getElementById("createActivityButton")
+  .addEventListener("click", () => {
+
+    createActivityDialog.showModal();
+
+  });
+
+
+// Close Activity Form
+
+document.getElementById("cancelActivityButton")
+  .addEventListener("click", () => {
+
+    createActivityDialog.close();
+
+  });
+
+// ======================================
+// CREATE EVENT
+// ======================================
+
+createEventForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const newEvent = {
+    event_name:
+      document.getElementById("eventName").value.trim(),
+
+    description:
+      document.getElementById("eventDescription").value,
+
+    event_date:
+      document.getElementById("eventDate").value,
+
+    location:
+      document.getElementById("eventLocation").value,
+
+    start_time:
+      document.getElementById("eventStartTime").value,
+
+    end_time:
+      document.getElementById("eventEndTime").value
+  };
+
+  if (newEvent.end_time <= newEvent.start_time) {
+    alert("End time must be after start time.");
+    return;
+  }
+
+  try {
+
+    const res = await fetch(`${API_BASE}/api/events`, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`
+      },
+
+      body: JSON.stringify(newEvent)
+
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || "Unable to create event.");
+      return;
+    }
+
+    alert("Event created successfully!");
+
+    createEventForm.reset();
+    createEventDialog.close();
+
+    await loadEvents();
+
+    eventSelect.value = String(data.event_id);
+
+    await displaySelectedEvent();
+
+  } catch (error) {
+
+    console.error("Create event error:", error);
+    alert("Unable to connect to server.");
+
+  }
+
+});
+
+// ======================================
+// LOAD EVENTS
+// ======================================
+
+async function loadEvents() {
+
+  try {
+
+    const res = await fetch(`${API_BASE}/api/events`, {
+
+      headers: {
+        Authorization: `Bearer ${adminToken}`
+      }
+
+    });
+
+    if (!res.ok) {
+      throw new Error("Unable to load events.");
+    }
+
+    loadedEvents = await res.json();
+
+    const previousEvent = eventSelect.value;
+
+    eventSelect.innerHTML =
+      '<option value="">Select an event</option>';
+
+    activityEvent.innerHTML =
+      '<option value="">Select an event</option>';
+
+    loadedEvents.forEach(event => {
+
+      eventSelect.add(
+        new Option(event.event_name, event.id)
+      );
+
+      activityEvent.add(
+        new Option(event.event_name, event.id)
+      );
+
+    });
+
+    eventSelect.value = previousEvent;
+
+  } catch (error) {
+
+    console.error("Load events error:", error);
+
+    eventDetails.textContent =
+      "Unable to load events.";
+
+  }
+
+}
+
+// ======================================
+// DISPLAY SELECTED EVENT
+// ======================================
+
+eventSelect.addEventListener("change", displaySelectedEvent);
+
+async function displaySelectedEvent() {
+
+  const eventId = Number(eventSelect.value);
+
+  const selectedEvent = loadedEvents.find(
+    event => event.id === eventId
+  );
+
+  if (!selectedEvent) {
+
+    eventDetails.innerHTML = "";
+
+    activityList.textContent =
+      "Select an event to view its activities.";
+
+    return;
+  }
+
+  eventDetails.innerHTML = `
+
+        <div class="activity-card">
+
+            <h3>${escapeHtml(selectedEvent.event_name)}</h3>
+
+            <p>
+                <strong>Date:</strong>
+                ${escapeHtml(String(selectedEvent.event_date).slice(0, 10))}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                ${escapeHtml(selectedEvent.location || "Not specified")}
+            </p>
+
+            <p>
+                <strong>Start Time:</strong>
+                ${escapeHtml(selectedEvent.start_time)}
+            </p>
+
+            <p>
+                <strong>End Time:</strong>
+                ${escapeHtml(selectedEvent.end_time)}
+            </p>
+
+            <p>
+                ${escapeHtml(selectedEvent.description || "")}
+            </p>
+
+        </div>
+
+    `;
+
+  activityEvent.value = String(eventId);
+
+  await loadActivities(eventId);
+
+}
+
+// ======================================
+// CREATE STAFF MEMBER
+// ======================================
+
+createStaffForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const newStaff = {
+
+    full_name:
+      document.getElementById("staffName").value.trim(),
+
+    email:
+      document.getElementById("staffEmail").value,
+
+    phone:
+      document.getElementById("staffPhone").value,
+
+    role:
+      document.getElementById("staffRole").value
+
+  };
+
+  try {
+
+    const res = await fetch(`${API_BASE}/api/staff`, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`
+      },
+
+      body: JSON.stringify(newStaff)
+
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || "Unable to add staff member.");
+      return;
+    }
+
+    alert("Staff member added successfully!");
+
+    createStaffForm.reset();
+    createStaffDialog.close();
+
+    await loadStaff();
+
+  } catch (error) {
+
+    console.error("Create staff error:", error);
+    alert("Unable to connect to server.");
+
+  }
+
+});
+
+// ======================================
+// LOAD STAFF MEMBERS
+// ======================================
+
+async function loadStaff() {
+
+  try {
+
+    const res = await fetch(`${API_BASE}/api/staff`, {
+
+      headers: {
+        Authorization: `Bearer ${adminToken}`
+      }
+
+    });
+
+    if (!res.ok) {
+      throw new Error("Unable to load staff.");
+    }
+
+    loadedStaff = await res.json();
+
+    activityStaff.innerHTML =
+      '<option value="">Unassigned</option>';
+
+    loadedStaff.forEach(staff => {
+
+      activityStaff.add(
+
+        new Option(
+          `${staff.full_name} - ${staff.role || "Staff"}`,
+          staff.id
+        )
+
+      );
+
+    });
+
+  } catch (error) {
+
+    console.error("Load staff error:", error);
+    alert("Unable to load staff members.");
+
+  }
+
+}
+
+// ======================================
+// CREATE ACTIVITY
+// ======================================
+
+createActivityForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const newActivity = {
+
+    event_id:
+      Number(activityEvent.value),
+
+    staff_id:
+      activityStaff.value
+        ? Number(activityStaff.value)
+        : null,
+
+    activity_name:
+      document.getElementById("activityName").value.trim(),
+
+    description:
+      document.getElementById("activityDescription").value,
+
+    min_age:
+      Number(document.getElementById("activityMinAge").value),
+
+    max_age:
+      Number(document.getElementById("activityMaxAge").value),
+
+    capacity:
+      Number(document.getElementById("activityCapacity").value),
+
+    start_time:
+      document.getElementById("activityStartTime").value,
+
+    end_time:
+      document.getElementById("activityEndTime").value
+
+  };
+
+  if (newActivity.min_age > newActivity.max_age) {
+
+    alert("Minimum age cannot exceed maximum age.");
+    return;
+
+  }
+
+  if (newActivity.end_time <= newActivity.start_time) {
+
+    alert("End time must be after start time.");
+    return;
+
+  }
+
+  try {
+
+    const res = await fetch(`${API_BASE}/api/activities`, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`
+      },
+
+      body: JSON.stringify(newActivity)
+
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+
+      alert(data.error || "Unable to create activity.");
+      return;
+
+    }
+
+    alert("Activity created successfully!");
+
+    createActivityForm.reset();
+    createActivityDialog.close();
+
+    eventSelect.value = String(newActivity.event_id);
+
+    await displaySelectedEvent();
+
+  } catch (error) {
+
+    console.error("Create activity error:", error);
+    alert("Unable to connect to server.");
+
+  }
+
+});
+
+// ======================================
+// LOAD AND DISPLAY ACTIVITIES
+// ======================================
+
+async function loadActivities(eventId) {
+
+  try {
+
+    const res = await fetch(
+      `${API_BASE}/api/events/${eventId}/activities`,
+      {
+        headers: {
+          Authorization: `Bearer ${adminToken}`
+        }
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error("Unable to load activities.");
+    }
+
+    const activities = await res.json();
+
+    // Ignore an outdated response if the selected event changed.
+    if (Number(eventSelect.value) !== Number(eventId)) {
+      return;
+    }
+
+    loadedActivities = activities;
+
+    activityList.innerHTML = "";
+
+    if (loadedActivities.length === 0) {
+
+      activityList.textContent =
+        "No activities have been created for this event.";
+
+      return;
+
+    }
+
+    loadedActivities.forEach(activity => {
+
+      const card = document.createElement("div");
+
+      card.className = "activity-card";
+
+      card.innerHTML = `
+
+                <h3>
+                    ${escapeHtml(activity.activity_name)}
+                </h3>
+
+                <p>
+                    <strong>Assigned Staff:</strong>
+                    ${escapeHtml(activity.staff_name || "Unassigned")}
+                </p>
+
+                <p>
+                    <strong>Eligible Ages:</strong>
+                    ${escapeHtml(activity.min_age)} -
+                    ${escapeHtml(activity.max_age)}
+                </p>
+
+                <p>
+                    <strong>Maximum Participants:</strong>
+                    ${escapeHtml(activity.capacity)}
+                </p>
+
+                <p>
+                    <strong>Start Time:</strong>
+                    ${escapeHtml(activity.start_time)}
+                </p>
+
+                <p>
+                    <strong>End Time:</strong>
+                    ${escapeHtml(activity.end_time)}
+                </p>
+
+                <p>
+                    ${escapeHtml(activity.description || "")}
+                </p>
+
+            `;
+
+      activityList.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error("Load activities error:", error);
+
+    activityList.textContent =
+      "Unable to load activities.";
+
+  }
+
 }

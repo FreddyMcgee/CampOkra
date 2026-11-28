@@ -319,6 +319,304 @@ const token = req.headers.authorization.slice(7);
   res.json({ success: true, message: "Logged out successfully." });
 });
 
+// ==========================================
+// EVENT MANAGEMENT API
+// ==========================================
+
+// 7. Create a new event
+app.post("/api/events", requireAdmin, async (req, res) => {
+
+  const {
+    event_name,
+    description,
+    event_date,
+    location,
+    start_time,
+    end_time
+  } = req.body;
+
+  if (!event_name || !event_date || !start_time || !end_time) {
+    return res.status(400).json({
+      error: "Please complete all required fields."
+    });
+  }
+
+  if (end_time <= start_time) {
+    return res.status(400).json({
+      error: "End time must be after start time."
+    });
+  }
+
+  try {
+
+    const [result] = await pool.execute(`
+      INSERT INTO events (
+        event_name,
+        description,
+        event_date,
+        location,
+        start_time,
+        end_time
+      )
+      VALUES (?, ?, ?, ?, ?, ?)
+    `, [
+      event_name,
+      description || "",
+      event_date,
+      location || "",
+      start_time,
+      end_time
+    ]);
+
+    res.status(201).json({
+      success: true,
+      message: "Event created successfully.",
+      event_id: result.insertId
+    });
+
+  } catch (error) {
+
+    console.error("Create event error:", error);
+
+    res.status(500).json({
+      error: "Unable to create event."
+    });
+
+  }
+});
+
+// 8. Get all events
+app.get("/api/events", requireAdmin, async (req, res) => {
+
+  try {
+
+    const [rows] = await pool.execute(`
+      SELECT *
+      FROM events
+      ORDER BY event_date ASC, start_time ASC
+    `);
+
+    res.json(rows);
+
+  } catch (error) {
+
+    console.error("Load events error:", error);
+
+    res.status(500).json({
+      error: "Unable to load events."
+    });
+
+  }
+});
+
+// 9. Create a staff member
+app.post("/api/staff", requireAdmin, async (req, res) => {
+
+  const {
+    full_name,
+    email,
+    phone,
+    role
+  } = req.body;
+
+  if (typeof full_name !== "string" || !full_name.trim()) {
+    return res.status(400).json({
+      error: "Staff member name is required."
+    });
+  }
+
+  try {
+
+    const [result] = await pool.execute(`
+      INSERT INTO staff (
+        full_name,
+        email,
+        phone,
+        role
+      )
+      VALUES (?, ?, ?, ?)
+    `, [
+      full_name.trim(),
+      email || null,
+      phone || null,
+      role || null
+    ]);
+
+    res.status(201).json({
+      success: true,
+      message: "Staff member added successfully.",
+      staff_id: result.insertId
+    });
+
+  } catch (error) {
+
+    console.error("Create staff error:", error);
+
+    res.status(500).json({
+      error: "Unable to create staff member."
+    });
+
+  }
+});
+
+// 10. Get all staff members
+app.get("/api/staff", requireAdmin, async (req, res) => {
+
+  try {
+
+    const [rows] = await pool.execute(`
+      SELECT *
+      FROM staff
+      ORDER BY full_name ASC
+    `);
+
+    res.json(rows);
+
+  } catch (error) {
+
+    console.error("Load staff error:", error);
+
+    res.status(500).json({
+      error: "Unable to load staff members."
+    });
+
+  }
+});
+
+// 11. Create a new activity
+app.post("/api/activities", requireAdmin, async (req, res) => {
+
+  const {
+    event_id,
+    staff_id,
+    activity_name,
+    description,
+    min_age,
+    max_age,
+    capacity,
+    start_time,
+    end_time
+  } = req.body;
+
+  // Validate required information
+  if (
+    !Number.isInteger(event_id) ||
+    event_id < 1 ||
+    typeof activity_name !== "string" ||
+    !activity_name.trim() ||
+    !start_time ||
+    !end_time
+  ) {
+    return res.status(400).json({
+      error: "Please complete all required fields."
+    });
+  }
+
+  // Validate age restrictions
+  if (
+    !Number.isInteger(min_age) ||
+    !Number.isInteger(max_age) ||
+    min_age < 1 ||
+    max_age > 17 ||
+    max_age < min_age
+  ) {
+    return res.status(400).json({
+      error: "Invalid age range."
+    });
+  }
+
+  // Validate activity capacity
+  if (!Number.isInteger(capacity) || capacity < 1) {
+    return res.status(400).json({
+      error: "Capacity must be at least 1."
+    });
+  }
+
+  // Validate activity schedule
+  if (end_time <= start_time) {
+    return res.status(400).json({
+      error: "End time must be after start time."
+    });
+  }
+
+  try {
+
+    const [result] = await pool.execute(`
+      INSERT INTO activities (
+        event_id,
+        staff_id,
+        activity_name,
+        description,
+        min_age,
+        max_age,
+        capacity,
+        start_time,
+        end_time
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      event_id,
+      staff_id || null,
+      activity_name.trim(),
+      description || "",
+      min_age,
+      max_age,
+      capacity,
+      start_time,
+      end_time
+    ]);
+
+    res.status(201).json({
+      success: true,
+      message: "Activity created successfully.",
+      activity_id: result.insertId
+    });
+
+  } catch (error) {
+
+    console.error("Create activity error:", error);
+
+    res.status(500).json({
+      error: "Unable to create activity."
+    });
+
+  }
+});
+
+// 12. Get all activities for a specific event
+app.get("/api/events/:id/activities", requireAdmin, async (req, res) => {
+
+  const eventId = req.params.id;
+
+  try {
+
+    const [rows] = await pool.execute(`
+      SELECT
+        a.*,
+        e.event_name,
+        s.full_name AS staff_name
+      FROM activities a
+      JOIN events e
+        ON a.event_id = e.id
+      LEFT JOIN staff s
+        ON a.staff_id = s.id
+      WHERE a.event_id = ?
+      ORDER BY a.start_time ASC
+    `, [eventId]);
+
+    res.json(rows);
+
+  } catch (error) {
+
+    console.error("Load activities error:", error);
+
+    res.status(500).json({
+      error: "Unable to load activities."
+    });
+
+  }
+});
+
 
 const PORT = 3000;
 app.listen(PORT, () => {

@@ -32,7 +32,68 @@ CREATE TABLE IF NOT EXISTS admins (
   password_hash VARCHAR(255) NOT NULL
   );
 
+CREATE TABLE IF NOT EXISTS events (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_name VARCHAR(150) NOT NULL,
+    description TEXT,
+    event_date DATE NOT NULL,
+    location VARCHAR(255),
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
+CREATE TABLE IF NOT EXISTS staff (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
+    email VARCHAR(150),
+    phone VARCHAR(30),
+    role VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS activities (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_id INT NOT NULL,
+    staff_id INT,
+    activity_name VARCHAR(150) NOT NULL,
+    description TEXT,
+    min_age INT NOT NULL,
+    max_age INT NOT NULL,
+    capacity INT NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CHECK (min_age >= 1),
+    CHECK (max_age >= min_age),
+    CHECK (capacity > 0),
+    CHECK (end_time > start_time),
+
+    FOREIGN KEY (event_id)
+        REFERENCES events(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (staff_id)
+        REFERENCES staff(id)
+        ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS activity_participants (
+    activity_id INT NOT NULL,
+    camper_id INT NOT NULL,
+    assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (activity_id, camper_id),
+
+    FOREIGN KEY (activity_id)
+        REFERENCES activities(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (camper_id)
+        REFERENCES campers(id)
+        ON DELETE CASCADE
+);
   -- Default administrator account
 INSERT IGNORE INTO admins (email, password_hash)
 VALUES (

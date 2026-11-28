@@ -1,14 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Camp Okra Admin</title>
 
@@ -21,11 +17,7 @@
 
         <main class="admin-page">
 
-            <img
-                src="Logo/Camp_Okra (1).png"
-                alt="Camp Okra Logo"
-                class="admin-logo"
-            >
+            <img src="Logo/Camp_Okra (1).png" alt="Camp Okra Logo" class="admin-logo">
 
             <div class="admin-card">
 
@@ -39,33 +31,19 @@
 
                     <label for="adminEmail">Email</label>
 
-                    <input
-                        type="email"
-                        id="adminEmail"
-                        required
-                    >
+                    <input type="email" id="adminEmail" required>
 
                     <label for="adminPassword">Password</label>
 
-                    <input
-                        type="password"
-                        id="adminPassword"
-                        required
-                    >
+                    <input type="password" id="adminPassword" required>
 
-                    <button
-                        type="submit"
-                        class="admin-login-button"
-                    >
+                    <button type="submit" class="admin-login-button">
                         LOGIN
                     </button>
 
                 </form>
 
-                <p
-                    id="adminMessage"
-                    class="admin-message"
-                ></p>
+                <p id="adminMessage" class="admin-message"></p>
 
                 <!-- Admin Dashboard -->
 
@@ -75,15 +53,60 @@
 
                         <h2>Camp Okra Registrations</h2>
 
-                        <button
-                            type="button"
-                            id="logoutButton"
-                            class="logout-button"
-                        >
+                        <button type="button" id="logoutButton" class="logout-button">
                             LOGOUT
                         </button>
-
                     </div>
+                    <!-- EVENT MANAGEMENT SECTION -->
+
+
+                    <section id="eventManagement" class="event-management">
+
+                        <div class="event-management-header">
+                            <h2>Event Management</h2>
+                            <p>Create events, manage staff and organize activities.</p>
+                        </div>
+
+                        <div class="event-management-actions">
+
+                            <button type="button" id="createEventButton">
+                                + Create Event
+                            </button>
+
+                            <button type="button" id="createStaffButton">
+                                + Add Staff
+                            </button>
+
+                            <button type="button" id="createActivityButton">
+                                + Create Activity
+                            </button>
+
+                        </div>
+
+                        <div class="event-selector">
+
+                            <label for="eventSelect">Select Event</label>
+
+                            <select id="eventSelect">
+                                <option value="">Select an event</option>
+                            </select>
+
+                        </div>
+
+                        <div id="eventDetails"></div>
+
+                        <h3>Scheduled Activities</h3>
+
+                        <div id="activityList" class="activity-grid">
+                            <p>Select an event to view its activities.</p>
+                        </div>
+
+                    </section>
+
+                    <hr class="dashboard-divider">
+
+                    <h2>Registered Campers</h2>
+
 
                     <!-- Dashboard Statistics -->
 
@@ -105,21 +128,13 @@
 
                     <div class="dashboard-controls">
 
-                        <input
-                            type="search"
-                            id="searchInput"
-                            placeholder="Search by camper, parents, emails..."
-                        >
+                        <input type="search" id="searchInput" placeholder="Search by camper, parents, emails...">
 
                         <select id="ageFilter">
                             <option value="all">All Ages</option>
                         </select>
 
-                        <button
-                            id="downloadCsvButton"
-                            class="admin-login-button"
-                            type="button"
-                        >
+                        <button id="downloadCsvButton" class="admin-login-button" type="button">
                             Download CSV
                         </button>
 
@@ -127,12 +142,166 @@
 
                     <!-- Individual Camper Cards -->
 
-                    <div
-                        id="registrationList"
-                        class="registration-grid"
-                    ></div>
+                    <div id="registrationList" class="registration-grid"></div>
 
-                </div>
+                </div> <!-- End Admin Dashboard -->
+
+
+                !-- Create Event Dialog -->
+
+                <dialog id="createEventDialog" class="management-dialog">
+
+                    <h2>Create New Event</h2>
+
+                    <form id="createEventForm">
+
+                        <label for="eventName">Event Name</label>
+                        <input type="text" id="eventName" required maxlength="150">
+
+                        <label for="eventDescription">Description</label>
+                        <textarea id="eventDescription" rows="3"></textarea>
+
+                        <label for="eventDate">Event Date</label>
+                        <input type="date" id="eventDate" required>
+
+                        <label for="eventLocation">Location</label>
+                        <input type="text" id="eventLocation" maxlength="255">
+
+                        <label for="eventStartTime">Start Time</label>
+                        <input type="time" id="eventStartTime" required>
+
+                        <label for="eventEndTime">End Time</label>
+                        <input type="time" id="eventEndTime" required>
+
+                        <div class="management-form-actions">
+
+                            <button type="button" id="cancelEventButton">
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="save-button">
+                                Create Event
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+                <!-- Create Staff Dialog -->
+
+                <dialog id="createStaffDialog" class="management-dialog">
+
+                    <h2>Add Staff Member</h2>
+
+                    <form id="createStaffForm">
+
+                        <label for="staffName">Full Name</label>
+                        <input type="text" id="staffName" required maxlength="150">
+
+                        <label for="staffEmail">Email</label>
+                        <input type="email" id="staffEmail" maxlength="150">
+
+                        <label for="staffPhone">Phone Number</label>
+                        <input type="tel" id="staffPhone" maxlength="30">
+
+                        <label for="staffRole">Role</label>
+
+                        <select id="staffRole" required>
+                            <option value="">Select a role</option>
+                            <option value="Instructor">Instructor</option>
+                            <option value="Volunteer">Volunteer</option>
+                            <option value="Event Coordinator">Event Coordinator</option>
+                            <option value="Activity Assistant">Activity Assistant</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                        <div class="management-form-actions">
+
+                            <button type="button" id="cancelStaffButton">
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="save-button">
+                                Add Staff Member
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+                <!-- Create Activity Dialog -->
+
+                <dialog id="createActivityDialog" class="management-dialog">
+
+                    <h2>Create Activity</h2>
+
+                    <form id="createActivityForm">
+
+                        <label for="activityEvent">Assign to Event</label>
+
+                        <select id="activityEvent" required>
+                            <option value="">Select Event</option>
+                        </select>
+
+                        <label for="activityName">Activity Name</label>
+                        <input type="text" id="activityName" required maxlength="150">
+
+                        <label for="activityDescription">Description</label>
+                        <textarea id="activityDescription" rows="3"></textarea>
+
+                        <label for="activityStaff">Assigned Staff Member</label>
+
+                        <select id="activityStaff">
+                            <option value="">Unassigned</option>
+                        </select>
+
+                        <div class="management-form-row">
+
+                            <div>
+                                <label for="activityMinAge">Minimum Age</label>
+
+                                <input type="number" id="activityMinAge" min="1" max="17" value="6" required>
+                            </div>
+
+                            <div>
+                                <label for="activityMaxAge">Maximum Age</label>
+
+                                <input type="number" id="activityMaxAge" min="1" max="17" value="13" required>
+                            </div>
+
+                        </div>
+
+                        <label for="activityCapacity">Maximum Participants</label>
+
+                        <input type="number" id="activityCapacity" min="1" required>
+
+                        <label for="activityStartTime">Start Time</label>
+                        <input type="time" id="activityStartTime" required>
+
+                        <label for="activityEndTime">End Time</label>
+                        <input type="time" id="activityEndTime" required>
+
+                        <div class="management-form-actions">
+
+                            <button type="button" id="cancelActivityButton">
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="save-button">
+                                Create Activity
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+
 
                 <!-- Edit Registration Form -->
 
@@ -142,117 +311,69 @@
 
                     <form id="editRegistrationForm">
 
-                        <input
-                            type="hidden"
-                            id="editCamperId"
-                        >
+                        <input type="hidden" id="editCamperId">
 
                         <label for="editFirstName">
                             Camper First Name
                         </label>
 
-                        <input
-                            type="text"
-                            id="editFirstName"
-                            required
-                        >
+                        <input type="text" id="editFirstName" required>
 
                         <label for="editLastName">
                             Camper Last Name
                         </label>
 
-                        <input
-                            type="text"
-                            id="editLastName"
-                            required
-                        >
+                        <input type="text" id="editLastName" required>
 
                         <label for="editAge">
                             Camper Age
                         </label>
 
-                        <input
-                            type="number"
-                            id="editAge"
-                            min="1"
-                            max="17"
-                            required
-                        >
+                        <input type="number" id="editAge" min="1" max="17" required>
 
                         <label for="editParentName">
                             Parent / Guardian Name
                         </label>
 
-                        <input
-                            type="text"
-                            id="editParentName"
-                            required
-                        >
+                        <input type="text" id="editParentName" required>
 
                         <label for="editEmail">
                             Parent Email
                         </label>
 
-                        <input
-                            type="email"
-                            id="editEmail"
-                            required
-                        >
+                        <input type="email" id="editEmail" required>
 
                         <label for="editPhone">
                             Phone Number
                         </label>
 
-                        <input
-                            type="tel"
-                            id="editPhone"
-                            required
-                        >
+                        <input type="tel" id="editPhone" required>
 
                         <label for="editEmergencyContact">
                             Emergency Contact
                         </label>
 
-                        <input
-                            type="text"
-                            id="editEmergencyContact"
-                            required
-                        >
+                        <input type="text" id="editEmergencyContact" required>
 
                         <label for="editEmergencyPhone">
                             Emergency Phone
                         </label>
 
-                        <input
-                            type="tel"
-                            id="editEmergencyPhone"
-                            required
-                        >
+                        <input type="tel" id="editEmergencyPhone" required>
 
                         <label for="editAllergies">
                             Allergies / Medical Information
                         </label>
 
-                        <textarea
-                            id="editAllergies"
-                            rows="4"
-                        ></textarea>
+                        <textarea id="editAllergies" rows="4"></textarea>
 
                         <div class="edit-actions">
 
-                            <button
-                                type="button"
-                                id="cancelEditButton"
-                                class="cancel-button"
-                            >
+                            <button type="button" id="cancelEditButton" class="cancel-button">
                                 Cancel
                             </button>
 
-                            <button
-                                type="submit"
-                                id="saveEditButton"
-                                class="save-button"
-                            >
+                            <button type="submit" id="saveEditButton" class="save-button">
                                 Save Changes
                             </button>
 
