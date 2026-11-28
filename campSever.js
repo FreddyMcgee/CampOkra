@@ -208,8 +208,8 @@ app.get("/api/registrations", requireAdmin, async (req, res) => {
 });
 
 // 4 Update Camper Registration (for admin dashboard)
-app.put("/api/registrations/:id", requireAdmin, async (req, res) => {
-  const { id } = req.params;
+app.put("/api/registrations/:camperId", requireAdmin, async (req, res) => {
+  const { camperId } = req.params;
   const { camper_first_name,
      camper_last_name, 
      camper_age,
@@ -236,7 +236,7 @@ app.put("/api/registrations/:id", requireAdmin, async (req, res) => {
   ];
 
   if (fields.some(([value, max]) => 
-    typeof value !== "string" || !value.trim() || value.length().length > max) ||
+    typeof value !== "string" || !value.trim() || value.length() > max) ||
 typeof allergies !== "string") {
   return res.status(400).json({ error: "Invalid registration information." });
 }
