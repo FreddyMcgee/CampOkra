@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Camper Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="hero-section">
+
+        <main class="hero">
+
+            <img src="Logo/Camp_Okra (1).png" alt="Camp Okra Logo" class="logo">
+
+            <div class="appointment-card">
+
+                <div class="appointments">
+
+                    <h2 id="welcomeMessage">
+                        Welcome to Camp Okra
+                    </h2>
+
+                    <p> Explore our upcoming events and activities</p>
+                </div>
+
+                <div class="event-selector">
+
+                    <label for="camperEventSelect">
+                        Upcoming Events
+                    </label>
+
+                    <select id="camperEventSelect">
+                        <option value="">
+                            Select an Event
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Event Info -->
+                <div id="camperEventDetails"></div>
+
+                <!-- Event Intinerary -->
+                <h2> Event Itinerary</h2>
+
+                <div id="eventItinerary">
+                    <p>Select an event to view its itinerary</p>
+                </div>
+
+
+
+                <button type="button" id="registerEventButton" class="submit-button" disabled>
+                    Register for Event
+                </button>
+
+                <button type="button" id="camperLogoutButton" class="submit-button">
+                    Logout
+                </button>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Event Registration Dialog -->
+
+<dialog id="eventRegistrationDialog"
+        class="management-dialog">
+
+    <h2>Register for Event</h2>
+
+    <p id="selectedEventName"></p>
+
+    <form id="eventRegistrationForm">
+
+        <h3>Select Your Campers</h3>
+
+        <div id="camperSelectionList"></div>
+
+        <p id="eventRegistrationMessage"
+           role="status"></p>
+
+        <div class="management-form-actions">
+
+            <button
+                type="button"
+                id="cancelRegistrationButton"
+                class="cancel-button"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                class="save-button"
+            >
+                Confirm Registration
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<script src="camperdashboard.js"></script>
+
+    <script src="camperdashboard.js"></script>
+</body>
+
+</html>

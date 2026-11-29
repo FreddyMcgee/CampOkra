@@ -1,188 +1,209 @@
-CREATE DATABASE IF NOT EXISTS camp_db;
-USE camp_db;
+CREATE DATABASE  IF NOT EXISTS `camp_db` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `camp_db`;
+-- MySQL dump 10.13  Distrib 8.0.45, for Win64 (x86_64)
+--
+-- Host: 127.0.0.1    Database: camp_db
+-- ------------------------------------------------------
+-- Server version	9.6.0
 
-CREATE TABLE IF NOT EXISTS parents (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  parent_name VARCHAR(150) NOT NULL,
-  email VARCHAR(150) NOT NULL,
-  phone VARCHAR(30) NOT NULL,
-  emergency_contact VARCHAR(150) NOT NULL,
-  emergency_phone VARCHAR(30) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+SET @MYSQLDUMP_TEMP_LOG_BIN = @@SESSION.SQL_LOG_BIN;
+SET @@SESSION.SQL_LOG_BIN= 0;
 
-CREATE TABLE IF NOT EXISTS campers (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  parent_id INT NOT NULL,
-  camper_first_name VARCHAR(100) NOT NULL,
-  camper_last_name VARCHAR(100) NOT NULL,
-  camper_age INT NOT NULL,
-  allergies TEXT,
-  photo_release TINYINT(1) NOT NULL DEFAULT 0,
-  waiver_agreed TINYINT(1) NOT NULL DEFAULT 0,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_campers_parent
-    FOREIGN KEY (parent_id) REFERENCES parents(id)
-    ON DELETE CASCADE
-);
+--
+-- GTID state at the beginning of the backup 
+--
 
-CREATE TABLE IF NOT EXISTS admins (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(150) UNIQUE NOT NULL, 
-  password_hash VARCHAR(255) NOT NULL
-  );
+SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '8cb86465-02b0-11f1-8395-00155dd44794:1-177';
 
-CREATE TABLE IF NOT EXISTS events (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    event_name VARCHAR(150) NOT NULL,
-    description TEXT,
-    event_date DATE NOT NULL,
-    location VARCHAR(255),
-    start_time TIME NOT NULL,
-    end_time TIME NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+--
+-- Table structure for table `activities`
+--
 
-CREATE TABLE IF NOT EXISTS staff (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(150) NOT NULL,
-    email VARCHAR(150),
-    phone VARCHAR(30),
-    role VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+DROP TABLE IF EXISTS `activities`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `activities` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `event_id` int NOT NULL,
+  `staff_id` int DEFAULT NULL,
+  `activity_name` varchar(150) NOT NULL,
+  `description` text,
+  `min_age` int NOT NULL,
+  `max_age` int NOT NULL,
+  `capacity` int NOT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `event_id` (`event_id`),
+  KEY `staff_id` (`staff_id`),
+  CONSTRAINT `activities_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `activities_ibfk_2` FOREIGN KEY (`staff_id`) REFERENCES `staff` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `activities_chk_1` CHECK ((`min_age` >= 1)),
+  CONSTRAINT `activities_chk_2` CHECK ((`max_age` >= `min_age`)),
+  CONSTRAINT `activities_chk_3` CHECK ((`capacity` > 0)),
+  CONSTRAINT `activities_chk_4` CHECK ((`end_time` > `start_time`))
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-CREATE TABLE IF NOT EXISTS activities (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    event_id INT NOT NULL,
-    staff_id INT,
-    activity_name VARCHAR(150) NOT NULL,
-    description TEXT,
-    min_age INT NOT NULL,
-    max_age INT NOT NULL,
-    capacity INT NOT NULL,
-    start_time TIME NOT NULL,
-    end_time TIME NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--
+-- Table structure for table `activity_participants`
+--
 
-    CHECK (min_age >= 1),
-    CHECK (max_age >= min_age),
-    CHECK (capacity > 0),
-    CHECK (end_time > start_time),
+DROP TABLE IF EXISTS `activity_participants`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `activity_participants` (
+  `activity_id` int NOT NULL,
+  `camper_id` int NOT NULL,
+  `assigned_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`activity_id`,`camper_id`),
+  KEY `camper_id` (`camper_id`),
+  CONSTRAINT `activity_participants_ibfk_1` FOREIGN KEY (`activity_id`) REFERENCES `activities` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `activity_participants_ibfk_2` FOREIGN KEY (`camper_id`) REFERENCES `campers` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-    FOREIGN KEY (event_id)
-        REFERENCES events(id)
-        ON DELETE CASCADE,
+--
+-- Table structure for table `admins`
+--
 
-    FOREIGN KEY (staff_id)
-        REFERENCES staff(id)
-        ON DELETE SET NULL
-);
+DROP TABLE IF EXISTS `admins`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `admins` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `email` varchar(150) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-CREATE TABLE IF NOT EXISTS activity_participants (
-    activity_id INT NOT NULL,
-    camper_id INT NOT NULL,
-    assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--
+-- Table structure for table `campers`
+--
 
-    PRIMARY KEY (activity_id, camper_id),
+DROP TABLE IF EXISTS `campers`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `campers` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `parent_id` int NOT NULL,
+  `camper_first_name` varchar(100) NOT NULL,
+  `camper_last_name` varchar(100) NOT NULL,
+  `camper_age` int NOT NULL,
+  `allergies` text,
+  `photo_release` tinyint(1) NOT NULL DEFAULT '0',
+  `waiver_agreed` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `fk_campers_parent` (`parent_id`),
+  CONSTRAINT `fk_campers_parent` FOREIGN KEY (`parent_id`) REFERENCES `parents` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-    FOREIGN KEY (activity_id)
-        REFERENCES activities(id)
-        ON DELETE CASCADE,
+--
+-- Table structure for table `event_registrations`
+--
 
-    FOREIGN KEY (camper_id)
-        REFERENCES campers(id)
-        ON DELETE CASCADE
-);
-  -- Default administrator account
-INSERT IGNORE INTO admins (email, password_hash)
-VALUES (
-    'admin@campokra.com',
-    '$2b$10$qbqvJzeTjQfG98OcN3xm8eT.rciOKkpZwm6Q9VJx/bL94j7kRdg5q'
-);
+DROP TABLE IF EXISTS `event_registrations`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `event_registrations` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `event_id` int NOT NULL,
+  `camper_id` int NOT NULL,
+  `status` enum('registered','cancelled','attended') NOT NULL DEFAULT 'registered',
+  `registered_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `event_id` (`event_id`,`camper_id`),
+  KEY `camper_id` (`camper_id`),
+  CONSTRAINT `event_registrations_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `event_registrations_ibfk_2` FOREIGN KEY (`camper_id`) REFERENCES `campers` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ==========================================
--- SAMPLE CAMP OKRA REGISTRATIONS
--- ==========================================
+--
+-- Table structure for table `events`
+--
 
-START TRANSACTION;
+DROP TABLE IF EXISTS `events`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `events` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `event_name` varchar(150) NOT NULL,
+  `description` text,
+  `event_date` date NOT NULL,
+  `location` varchar(255) DEFAULT NULL,
+  `start_time` time NOT NULL,
+  `end_time` time NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `capacity` int NOT NULL DEFAULT '60',
+  `status` enum('draft','published','cancelled','completed') NOT NULL DEFAULT 'draft',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `chk_event_capacity` CHECK ((`capacity` > 0))
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-INSERT INTO parents (
-    parent_name,
-    email,
-    phone,
-    emergency_contact,
-    emergency_phone
-)
-VALUES
-('Michael Smith', 'test.michael@example.com', '912-555-0101', 'Linda Smith', '912-555-0151'),
-('Ashley Williams', 'test.ashley@example.com', '912-555-0102', 'Robert Williams', '912-555-0152'),
-('Jessica Johnson', 'test.jessica@example.com', '912-555-0103', 'Mary Johnson', '912-555-0153'),
-('Christopher Brown', 'test.chris@example.com', '912-555-0104', 'Lisa Brown', '912-555-0154'),
-('Amanda Davis', 'test.amanda@example.com', '912-555-0105', 'James Davis', '912-555-0155'),
-('David Jackson', 'test.david@example.com', '912-555-0106', 'Patricia Jackson', '912-555-0156'),
-('Michelle Thomas', 'test.michelle@example.com', '912-555-0107', 'Kevin Thomas', '912-555-0157'),
-('James Wilson', 'test.james@example.com', '912-555-0108', 'Sarah Wilson', '912-555-0158'),
-('Nicole Robinson', 'test.nicole@example.com', '912-555-0109', 'Daniel Robinson', '912-555-0159'),
-('Anthony Harris', 'test.anthony@example.com', '912-555-0110', 'Angela Harris', '912-555-0160');
+--
+-- Table structure for table `parents`
+--
 
--- Insert campers using their parents' IDs
+DROP TABLE IF EXISTS `parents`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `parents` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `parent_name` varchar(150) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `password_hash` varchar(255) DEFAULT NULL,
+  `phone` varchar(30) NOT NULL,
+  `emergency_contact` varchar(150) NOT NULL,
+  `emergency_phone` varchar(30) NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_parent_email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-INSERT INTO campers (
-    parent_id,
-    camper_first_name,
-    camper_last_name,
-    camper_age,
-    allergies,
-    photo_release,
-    waiver_agreed
-)
-SELECT id, 'Jordan', 'Smith', 8, 'None', 1, 1
-FROM parents WHERE email = 'test.michael@example.com'
+--
+-- Table structure for table `staff`
+--
 
-UNION ALL
+DROP TABLE IF EXISTS `staff`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `staff` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `full_name` varchar(150) NOT NULL,
+  `email` varchar(150) DEFAULT NULL,
+  `phone` varchar(30) DEFAULT NULL,
+  `role` varchar(100) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+SET @@SESSION.SQL_LOG_BIN = @MYSQLDUMP_TEMP_LOG_BIN;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
-SELECT id, 'Taylor', 'Williams', 10, 'Peanuts', 1, 1
-FROM parents WHERE email = 'test.ashley@example.com'
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
-UNION ALL
-
-SELECT id, 'Cameron', 'Johnson', 6, 'None', 1, 1
-FROM parents WHERE email = 'test.jessica@example.com'
-
-UNION ALL
-
-SELECT id, 'Morgan', 'Brown', 12, 'Dairy', 0, 1
-FROM parents WHERE email = 'test.chris@example.com'
-
-UNION ALL
-
-SELECT id, 'Avery', 'Davis', 9, 'None', 1, 1
-FROM parents WHERE email = 'test.amanda@example.com'
-
-UNION ALL
-
-SELECT id, 'Jayden', 'Jackson', 13, 'Tree Nuts', 1, 1
-FROM parents WHERE email = 'test.david@example.com'
-
-UNION ALL
-
-SELECT id, 'Amari', 'Thomas', 7, 'None', 0, 1
-FROM parents WHERE email = 'test.michelle@example.com'
-
-UNION ALL
-
-SELECT id, 'Zion', 'Wilson', 11, 'None', 1, 1
-FROM parents WHERE email = 'test.james@example.com'
-
-UNION ALL
-
-SELECT id, 'Olivia', 'Robinson', 8, 'Gluten', 1, 1
-FROM parents WHERE email = 'test.nicole@example.com'
-
-UNION ALL
-
-SELECT id, 'Aaliyah', 'Harris', 6, 'None', 0, 1
-FROM parents WHERE email = 'test.anthony@example.com';
-
-COMMIT;
+-- Dump completed on 2026-11-29 13:08:10
