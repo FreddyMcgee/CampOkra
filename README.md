@@ -12,7 +12,6 @@ Security:
 -- Access control: Parent routes use the authenticated parent ID to limit camper access to that parent’s own account. Admin routes require an admin token.
 -- SQL injection protection: Database queries use parameterized statements for user-provided values.
 -- Input validation: Registration and event-related endpoints validate required fields and values on the server.
--- Passwords and secrets: Set DB_PASSWORD through an environment variable. Do not commit real credentials or secrets.
 
 Session limitation: Tokens are stored in server memory, so they are cleared when the server restarts and are not shared across multiple server instances. For a production deployment with multiple instances, use a shared session/token store and configure HTTPS, restrictive CORS, and secure secret management.
 
